@@ -306,8 +306,13 @@ export class WhatsappService {
       };
     }
 
-    const digits = this.normalizeWhatsappNumber(phoneNumber) || this.normalizeWhatsappNumber(instance.phoneNumber);
-    if (phoneNumber && !digits) {
+    // Só força pareamento por número quando o cliente pede explicitamente (?phone=...).
+    // Número salvo na instância NÃO deve esconder o QR — senão a reconexão fica sem imagem.
+    const wantsPairing = Boolean(phoneNumber?.trim());
+    const digits = wantsPairing
+      ? this.normalizeWhatsappNumber(phoneNumber)
+      : undefined;
+    if (wantsPairing && !digits) {
       throw new BadRequestException("Informe o número do WhatsApp com DDD (ex: 92999999999)");
     }
 
@@ -336,7 +341,7 @@ export class WhatsappService {
         base64: null,
         code: null,
         pairingCode: null,
-        message: digits
+        message: wantsPairing
           ? "Código de pareamento ainda não disponível. Aguarde alguns segundos e tente novamente."
           : "QR Code ainda não disponível. Aguarde alguns segundos e clique em Atualizar QR, ou crie uma nova instância.",
       };
@@ -362,8 +367,8 @@ export class WhatsappService {
     }
 
     return {
-      base64: digits ? null : qr.base64 ?? null,
-      code: digits ? null : qr.code ?? null,
+      base64: wantsPairing ? null : qr.base64 ?? null,
+      code: wantsPairing ? null : qr.code ?? null,
       pairingCode: qr.pairingCode ?? null,
       message: qr.message,
     };
