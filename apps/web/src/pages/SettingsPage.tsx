@@ -1,7 +1,7 @@
 import { FormEvent, useEffect, useState } from "react";
 import { Hash, Moon, Plus, QrCode, RefreshCw, Sun, Trash2 } from "lucide-react";
 import { useAuth } from "../lib/auth";
-import { tenantsApi, usersApi, whatsappApi, instagramApi, plansApi } from "../lib/api";
+import { tenantsApi, usersApi, whatsappApi, instagramApi, plansApi, type BusinessHoursConfig } from "../lib/api";
 import { getSocket } from "../lib/socket";
 import { getStoredTheme, setTheme, type ThemeMode } from "../lib/theme";
 import type { TeamUser, Tenant, WhatsappInstance } from "../lib/types";
@@ -17,7 +17,7 @@ import {
   PageHeader,
 } from "../components/ui/PageHeader";
 
-type Tab = "whatsapp" | "instagram" | "equipe" | "marca" | "plano";
+type Tab = "whatsapp" | "instagram" | "equipe" | "horario" | "marca" | "plano";
 type WaConnectMode = "qr" | "code";
 
 /** Normaliza para dígitos sem +. Respeita o número informado (não inventa o 9). */
@@ -87,17 +87,22 @@ export function SettingsPage() {
   const [evolutionOnline, setEvolutionOnline] = useState<boolean | null>(null);
   const [evolutionHint, setEvolutionHint] = useState("");
   const [theme, setThemeMode] = useState<ThemeMode>(() => getStoredTheme());
+  const [hours, setHours] = useState<BusinessHoursConfig | null>(null);
+  const [alwaysOpen, setAlwaysOpen] = useState(true);
+  const [awayMessage, setAwayMessage] = useState("");
+  const [savingHours, setSavingHours] = useState(false);
 
   async function load(opts?: { quiet?: boolean }) {
     if (!token) return;
     if (!opts?.quiet) setLoading(true);
     try {
-      const [t, i, u, ig, evo] = await Promise.all([
+      const [t, i, u, ig, evo, bh] = await Promise.all([
         tenantsApi.me(token).catch(() => null),
         whatsappApi.listInstances(token).catch(() => []),
         usersApi.list(token).catch(() => []),
         instagramApi.listAccounts(token).catch(() => []),
         whatsappApi.evolutionStatus(token).catch(() => null),
+        tenantsApi.getBusinessHours(token).catch(() => null),
       ]);
       setTenant(t);
       setInstances(i);
@@ -106,6 +111,11 @@ export function SettingsPage() {
       if (evo) {
         setEvolutionOnline(evo.online);
         setEvolutionHint(evo.hint);
+      }
+      if (bh) {
+        setHours(bh);
+        setAlwaysOpen(bh.alwaysOpen);
+        setAwayMessage(bh.awayMessage ?? "");
       }
       if (t) {
         setLogoUrl(t.logoUrl ?? "/brand/gb-systems-logo.png");
@@ -337,10 +347,32 @@ export function SettingsPage() {
     }
   }
 
+  async function handleSaveHours(e: FormEvent) {
+    e.preventDefault();
+    if (!token) return;
+    setSavingHours(true);
+    setError(null);
+    try {
+      const updated = await tenantsApi.updateBusinessHours(token, {
+        alwaysOpen,
+        awayMessage,
+        timezone: hours?.timezone ?? "America/Manaus",
+      });
+      setHours(updated);
+      setAlwaysOpen(updated.alwaysOpen);
+      setAwayMessage(updated.awayMessage);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Erro ao salvar horário");
+    } finally {
+      setSavingHours(false);
+    }
+  }
+
   const tabs: { id: Tab; label: string }[] = [
     { id: "whatsapp", label: "WhatsApp" },
     { id: "instagram", label: "Instagram" },
     { id: "equipe", label: "Equipe" },
+    { id: "horario", label: "Horário 24h" },
     { id: "marca", label: "Marca" },
     { id: "plano", label: "Plano" },
   ];
@@ -378,7 +410,10 @@ export function SettingsPage() {
 
   return (
     <div>
-      <PageHeader title="Configurações" description="Gerencie instâncias, equipe e preferências." />
+      <PageHeader
+        title="Configurações"
+        description="WhatsApp, horário 24h, equipe, marca e preferências do portal."
+      />
 
       {error ? <div className="mb-4"><ErrorState message={error} /></div> : null}
 
@@ -815,7 +850,7 @@ export function SettingsPage() {
               {logoUrl ? (
                 <div>
                   <span className="text-sm text-[var(--gb-muted)]">Prévia</span>
-                  <img src={logoUrl} alt="Logo" className="mt-2 h-16 object-contain" />
+                  <img src={logoUrl} alt="Prévia do logotipo da empresa" className="mt-2 h-16 object-contain" />
                 </div>
               ) : null}
               <button type="submit" className={`${btnPrimary} w-fit`} disabled={savingBrand}>
@@ -824,6 +859,47 @@ export function SettingsPage() {
             </form>
           </Card>
         </div>
+      )}
+
+      {tab === "horario" && (
+        <Card>
+          <h2 className="mb-2 text-lg font-medium text-[var(--gb-text)]">Atendimento do bot</h2>
+          <p className="mb-4 text-sm text-[var(--gb-muted)]">
+            Com 24h ativo, o bot responde menu e fluxos a qualquer hora. Fora do horário (se desativar 24h),
+            envia só a mensagem de ausência.
+          </p>
+          <form className="space-y-4" onSubmit={handleSaveHours}>
+            <label className="flex items-start gap-3 rounded-xl border border-[var(--gb-border)] bg-white/5 p-4">
+              <input
+                type="checkbox"
+                className="mt-1 h-4 w-4"
+                checked={alwaysOpen}
+                onChange={(e) => setAlwaysOpen(e.target.checked)}
+              />
+              <span>
+                <span className="block text-sm font-semibold text-[var(--gb-text)]">Bot 24 horas</span>
+                <span className="text-xs text-[var(--gb-muted)]">
+                  Recomendado para TI Esbam / suporte contínuo. A sessão WhatsApp ainda precisa permanecer conectada.
+                </span>
+              </span>
+            </label>
+            <label className="block space-y-1.5">
+              <span className="text-sm text-[var(--gb-muted)]">Mensagem fora do horário</span>
+              <textarea
+                className={`${inputClass} min-h-[120px]`}
+                value={awayMessage}
+                onChange={(e) => setAwayMessage(e.target.value)}
+                rows={5}
+              />
+            </label>
+            <p className="text-xs text-[var(--gb-muted)]">
+              Fuso atual: {hours?.timezone ?? "America/Manaus"}
+            </p>
+            <button type="submit" className={`${btnPrimary} w-fit`} disabled={savingHours}>
+              {savingHours ? "Salvando..." : "Salvar horário"}
+            </button>
+          </form>
+        </Card>
       )}
 
       {tab === "plano" && (

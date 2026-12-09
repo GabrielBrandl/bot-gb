@@ -2,6 +2,7 @@ import { FormEvent, useEffect, useState } from "react";
 import { Link, Navigate, useNavigate, useParams } from "react-router-dom";
 import { useAuth } from "../lib/auth";
 import { tenantBySlug } from "../lib/api";
+import { LegalFooter } from "../components/LegalFooter";
 import { btnPrimary, inputClass } from "../components/ui/PageHeader";
 
 export function LoginPage() {
@@ -134,6 +135,7 @@ export function LoginPage() {
               Ver planos
             </Link>
           </p>
+          <LegalFooter className="mt-6" />
         </div>
       </section>
     </div>

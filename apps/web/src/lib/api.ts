@@ -272,6 +272,13 @@ export const reportsApi = {
   overview: (token: string) => apiRequest<ReportsOverview>("/reports/overview", {}, token),
 };
 
+export type BusinessHoursConfig = {
+  timezone: string;
+  awayMessage: string;
+  schedule: Record<string, { open: string; close: string } | null> | null;
+  alwaysOpen: boolean;
+};
+
 // Tenants
 export const tenantsApi = {
   me: (token: string) => apiRequest<Tenant>("/tenants/me", {}, token),
@@ -279,6 +286,21 @@ export const tenantsApi = {
     token: string,
     data: Partial<{ name: string; logoUrl: string; primaryColor: string }>,
   ) => apiRequest<Tenant>("/tenants/me", { method: "PATCH", body: JSON.stringify(data) }, token),
+  getBusinessHours: (token: string) =>
+    apiRequest<BusinessHoursConfig>("/tenants/me/business-hours", {}, token),
+  updateBusinessHours: (
+    token: string,
+    data: Partial<{
+      timezone: string;
+      awayMessage: string;
+      alwaysOpen: boolean;
+      schedule: BusinessHoursConfig["schedule"];
+    }>,
+  ) =>
+    apiRequest<BusinessHoursConfig>("/tenants/me/business-hours", {
+      method: "PATCH",
+      body: JSON.stringify(data),
+    }, token),
 };
 
 // Users

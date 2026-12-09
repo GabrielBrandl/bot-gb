@@ -144,12 +144,12 @@ export class EvolutionClient {
         rejectCall: false,
         msgCall: "",
         groupsIgnore: true,
-        alwaysOnline: false,
+        alwaysOnline: true,
         readMessages: false,
         readStatus: false,
         syncFullHistory: false,
       });
-      this.logger.log(`groupsIgnore=true em ${instanceName}`);
+      this.logger.log(`groupsIgnore=true alwaysOnline=true em ${instanceName}`);
       return data;
     } catch (error) {
       this.wrapError(error, "configurar groupsIgnore");

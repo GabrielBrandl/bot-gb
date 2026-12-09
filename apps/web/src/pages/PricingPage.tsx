@@ -3,6 +3,7 @@ import { Link } from "react-router-dom";
 import { Check, Sparkles } from "lucide-react";
 import type { PlanPublic } from "@bot-wpp/shared-types";
 import { apiRequest } from "../lib/api-base";
+import { LegalFooter } from "../components/LegalFooter";
 import { btnPrimary, btnSecondary } from "../components/ui/PageHeader";
 
 export function PricingPage() {
@@ -83,6 +84,8 @@ export function PricingPage() {
             );
           })}
         </div>
+
+        <LegalFooter className="mt-12 pb-4" />
       </div>
     </div>
   );

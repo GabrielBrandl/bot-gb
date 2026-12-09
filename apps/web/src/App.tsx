@@ -18,6 +18,7 @@ import { PaymentsPage } from "./pages/PaymentsPage";
 import { ReportsPage } from "./pages/ReportsPage";
 import { SettingsPage } from "./pages/SettingsPage";
 import { CompanyAccessPage } from "./pages/CompanyAccessPage";
+import { LegalPage } from "./pages/LegalPage";
 import { ErrorState, LoadingState } from "./components/ui/PageHeader";
 
 const FlowEditorPage = lazy(async () => {
@@ -116,6 +117,8 @@ export function App() {
       <Route path="/login" element={<LoginPage />} />
       <Route path="/register" element={<RegisterPage />} />
       <Route path="/planos" element={<PricingPage />} />
+      <Route path="/legal/:doc" element={<LegalPage />} />
+      <Route path="/legal" element={<LegalPage />} />
       <Route path="/t/:slug/login" element={<LoginPage />} />
       <Route path="/t/:slug/acesso" element={<CompanyAccessPage />} />
 

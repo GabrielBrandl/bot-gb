@@ -167,8 +167,41 @@ html:not(.light) .gb-card {
 }
 
 .gb-input:focus {
-  border-color: rgba(139, 92, 246, 0.65);
-  box-shadow: 0 0 0 3px rgba(139, 92, 246, 0.2);
+  border-color: rgba(47, 107, 255, 0.75);
+  box-shadow: 0 0 0 3px rgba(47, 107, 255, 0.22);
+}
+
+.gb-skip-link {
+  position: absolute;
+  left: -9999px;
+  top: 0;
+  z-index: 100;
+  padding: 0.75rem 1rem;
+  border-radius: 0.75rem;
+  background: var(--gb-blue);
+  color: #fff;
+  font-weight: 600;
+  font-size: 0.875rem;
+}
+
+.gb-skip-link:focus {
+  left: 1rem;
+  top: 1rem;
+}
+
+:focus-visible {
+  outline: 2px solid var(--gb-blue-bright);
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
 }
 
 .gb-badge {

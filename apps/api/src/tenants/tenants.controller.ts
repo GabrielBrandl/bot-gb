@@ -1,12 +1,12 @@
 import { Body, Controller, Get, Patch, UseGuards } from "@nestjs/common";
-import { IsOptional, IsString, Matches, MinLength } from "class-validator";
+import { IsBoolean, IsObject, IsOptional, IsString, Matches, MinLength } from "class-validator";
 import type { AuthUser } from "@bot-wpp/shared-types";
 import { CurrentUser } from "../common/decorators/current-user.decorator";
 import { Roles } from "../common/decorators/roles.decorator";
 import { JwtAuthGuard } from "../common/guards/jwt-auth.guard";
 import { RolesGuard } from "../common/guards/roles.guard";
 import { AuditService } from "../audit/audit.service";
-import { TenantsService } from "./tenants.service";
+import { TenantsService, type BusinessSchedule } from "./tenants.service";
 
 class UpdateTenantDto {
   @IsOptional()
@@ -22,6 +22,24 @@ class UpdateTenantDto {
   @IsString()
   @Matches(/^#[0-9A-Fa-f]{6}$/)
   primaryColor?: string;
+}
+
+class UpdateBusinessHoursDto {
+  @IsOptional()
+  @IsString()
+  timezone?: string;
+
+  @IsOptional()
+  @IsString()
+  awayMessage?: string;
+
+  @IsOptional()
+  @IsBoolean()
+  alwaysOpen?: boolean;
+
+  @IsOptional()
+  @IsObject()
+  schedule?: BusinessSchedule;
 }
 
 @Controller("tenants")
@@ -51,5 +69,26 @@ export class TenantsController {
       meta: dto as object,
     });
     return updated;
+  }
+
+  @Get("me/business-hours")
+  getHours(@CurrentUser() user: AuthUser) {
+    return this.tenantsService.getBusinessHours(user.tenantId);
+  }
+
+  @Patch("me/business-hours")
+  @UseGuards(RolesGuard)
+  @Roles("ADMIN")
+  async updateHours(@CurrentUser() user: AuthUser, @Body() dto: UpdateBusinessHoursDto) {
+    const updated = await this.tenantsService.updateBusinessHours(user.tenantId, dto);
+    await this.auditService.log({
+      tenantId: user.tenantId,
+      userId: user.id,
+      action: "tenant.business_hours.update",
+      entity: "BusinessHours",
+      entityId: updated.id,
+      meta: dto as object,
+    });
+    return this.tenantsService.getBusinessHours(user.tenantId);
   }
 }

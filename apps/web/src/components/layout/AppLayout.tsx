@@ -265,8 +265,9 @@ export function AppLayout() {
             type="button"
             className="rounded-lg p-2 text-[var(--gb-cyan)] hover:bg-[var(--gb-surface-2)]"
             onClick={() => setMobileOpen(true)}
+            aria-label="Abrir menu de navegação"
           >
-            <Menu className="h-5 w-5" />
+            <Menu className="h-5 w-5" aria-hidden />
           </button>
           <p className="text-sm font-bold text-[var(--gb-text)]">
             {isControlPanel ? "Super Admin" : user?.tenantName || "GB Systems"}

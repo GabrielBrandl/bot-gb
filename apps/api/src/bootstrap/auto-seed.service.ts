@@ -364,53 +364,39 @@ Também pode digitar *ramais* para consultar ramais da instituição.`,
       created += 1;
     }
 
-    // Garante mensagem de ausência = horário (só disparada fora do expediente).
-    const awayMessage = `No momento estamos *fora do horário de atendimento*.
+    // Bot TI Esbam 24h: menu/fluxos ativos o dia todo. Mensagem de ausência fica pronta
+    // caso o admin volte a restringir o horário nas Configurações.
+    const awayMessage = `No momento estamos *fora do horário de atendimento humano*.
 
-Nosso horário de atendimento é:
-
-*Segunda-feira:* 07:30 – 21:50
-*Terça-feira:* 07:30 – 21:50
-*Quarta-feira:* 07:30 – 21:50
-*Quinta-feira:* 07:30 – 21:50
-*Sexta-feira:* 07:30 – 21:50
-*Sábado:* 08:00 – 11:50
-*Domingo:* Fechado
+O *assistente virtual* segue disponível 24 horas para portal, e-mail, biblioteca, EAD e ramais.
 
 Fuso: Manaus (America/Manaus)
 
-Retornaremos assim que possível.
 Atenciosamente,
 *Setor de TI — UNIESBAM*`;
+
+    const alwaysOpen = {
+      mon: { open: "00:00", close: "23:59" },
+      tue: { open: "00:00", close: "23:59" },
+      wed: { open: "00:00", close: "23:59" },
+      thu: { open: "00:00", close: "23:59" },
+      fri: { open: "00:00", close: "23:59" },
+      sat: { open: "00:00", close: "23:59" },
+      sun: { open: "00:00", close: "23:59" },
+    };
 
     await this.prisma.businessHours.upsert({
       where: { tenantId: tenant.id },
       update: {
         timezone: "America/Manaus",
         awayMessage,
-        schedule: {
-          mon: { open: "07:30", close: "21:50" },
-          tue: { open: "07:30", close: "21:50" },
-          wed: { open: "07:30", close: "21:50" },
-          thu: { open: "07:30", close: "21:50" },
-          fri: { open: "07:30", close: "21:50" },
-          sat: { open: "08:00", close: "11:50" },
-          sun: null,
-        },
+        schedule: alwaysOpen,
       },
       create: {
         tenantId: tenant.id,
         timezone: "America/Manaus",
         awayMessage,
-        schedule: {
-          mon: { open: "07:30", close: "21:50" },
-          tue: { open: "07:30", close: "21:50" },
-          wed: { open: "07:30", close: "21:50" },
-          thu: { open: "07:30", close: "21:50" },
-          fri: { open: "07:30", close: "21:50" },
-          sat: { open: "08:00", close: "11:50" },
-          sun: null,
-        },
+        schedule: alwaysOpen,
       },
     });
 
